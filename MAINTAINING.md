@@ -1,9 +1,7 @@
 # Maintaining Anime Dashboard
 
-> **Start with the hub's `MAINTAINING.md`** (repo `LeGilly.github.io`, or
-> https://github.com/LeGilly/LeGilly.github.io/blob/main/MAINTAINING.md): how the owner works, versions and
-> releases, the rules every site follows, and the shared navigation bar and colour themes.
-> This file only covers what's specific to Anime Dashboard.
+> **Start with the hub's [`MAINTAINING.md`](https://github.com/LeGilly/LeGilly.github.io/blob/main/MAINTAINING.md)**
+> (repo `LeGilly.github.io`). This file only covers what's specific to Anime Dashboard.
 
 ## Layout
 
@@ -54,9 +52,9 @@ the script tags in `index.html` matters, and `ui-main.js` starts the page, so it
 
 ## Constraints
 
-- **Content security policy** (meta tag in `index.html`): `script-src`/`style-src 'self' https://legilly.com`
-  (the shared bar and themes), no inline scripts or styles, `connect-src https://api.legilly.com`. Sizes and positions that depend on data are set from JS
-  (e.g. `data-w`/`data-h` attributes read by a script), never with `style="…"`. No third-party scripts.
+- **Content security policy:** the hub's rule, plus `img-src 'self' https://cdn.myanimelist.net data:` (covers)
+  and `connect-src https://api.legilly.com`. Sizes and positions
+  that depend on data are read by a script from `data-w`/`data-h` attributes.
 - **Relay origins:** `ORIGINS` in `worker.js` holds only https://anime.legilly.com. Every request must carry
   that `Origin`, except the two sign-in steps the browser navigates to (`/auth/login`, `/auth/callback`);
   sign-in can only return to it. Requests from other sites, localhost or plain scripts (no Origin) get 403.
@@ -199,12 +197,11 @@ DELETE FROM blocked_words WHERE word = 'badword';
 - Related, in the detail panel: prequels, sequels, main story and side stories first; the rest behind a button.
 - Search works without signing in; 50 results per MAL request; results kept until reload.
 - Status colors (Watching blue, Completed green, On hold amber, Plan to watch purple, Dropped red) were
-  checked for colorblind separation; keep them fixed whatever the theme.
-- The README describes the app only (no process or decisions); those go here.
+  checked for colorblind separation; keep them fixed whatever the theme (see Shared bar and themes below).
 
 ## Testing
 
-How tests run (GitHub, locally, keeping them current) is in the hub's `MAINTAINING.md`, "Tests". `npm test` runs:
+`npm test` runs:
 
 - `tests/relay.test.mjs`: `worker.js` in Node, with `globalThis.fetch` replaced (origins, sign-in, cookies,
   id limits, MAL errors), and tags against `tests/fake-d1.mjs` (D1 imitated with Node's built-in SQLite).
@@ -215,11 +212,10 @@ How tests run (GitHub, locally, keeping them current) is in the hub's `MAINTAINI
   (the request queue, pausing away from the tab), `storage` (full browser storage), `tags` (showing, voting,
   suggestions, By tag, filters, tags switched off). The stand-in relay keeps tag votes in `state.votes`.
 - `fastQueue(page)` removes the request spacing so tests don't wait; tests that check the spacing set their own.
-- Still check light and dark mode by eye. Native pop-ups like the date picker only show in a real (headful)
-  browser, e.g. Chrome on a virtual screen (Xvfb) captured with a screenshot tool.
+- Native pop-ups like the date picker only show in a real (headful) browser, e.g. Chrome on a virtual screen
+  (Xvfb) captured with a screenshot tool.
 
 ## Shared bar and themes: what's specific here
 
 - The status colours (`--st-*`, with dark variants) and `--good`/`--bad` are defined in `style.css` and never
   change with the theme. `privacy.html` loads the shared files too, and links back to the dashboard itself.
-- The security rule lists `https://legilly.com` for scripts and styles (the dashboard is on its own subdomain).
